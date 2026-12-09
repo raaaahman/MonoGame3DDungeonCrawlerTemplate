@@ -1,4 +1,6 @@
 using System;
+using Commands;
+using DefaultNamespace;
 using Graphics;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -13,8 +15,6 @@ namespace GameScreens;
 public class DungeonScreen(Game game) : GameScreen(game)
 {
     private FirstPersonFloorCamera _camera;
-    private int _mapWidth;
-    private int _mapHeight;
     private int[] _mapCellTextures;
     private int[] _mapCellHeights;
     private Point _playerGridPosition;
@@ -22,6 +22,10 @@ public class DungeonScreen(Game game) : GameScreen(game)
     private QuadPositionTexture[] _quadList;
     private BasicEffect _effect;
     private Texture2DAtlas _textureAtlas;
+    private ICommand<DungeonScreen> _commandBuffer;
+    public Point PlayerGridPosition => _playerGridPosition;
+    public int MapWidth { get; private set; }
+    public int MapHeight { get; private set; }
 
     public override void LoadContent()
     {
@@ -34,14 +38,20 @@ public class DungeonScreen(Game game) : GameScreen(game)
 
     public override void Initialize()
     {
-        Console.WriteLine("Initialized");
         CreateCamera();
         CreateEffect();
+        _commandBuffer = new NullCommand<DungeonScreen>();
     }
 
     public override void Update(GameTime gameTime)
     {
         ReadDirectionalInputs();
+
+        if (_commandBuffer.CanExecute(this))
+        {
+            _commandBuffer.Execute(this);
+            _commandBuffer = new NullCommand<DungeonScreen>();
+        }
     }
 
     public override void Draw(GameTime gameTime)
@@ -60,8 +70,8 @@ public class DungeonScreen(Game game) : GameScreen(game)
 
     private void LoadMapData()
     {
-        _mapWidth = 9;
-        _mapHeight = 9;
+        MapWidth = 9;
+        MapHeight = 9;
         _mapCellTextures =
         [
             00, 00, 00, 00, 17, 00, 00, 17, 00,
@@ -121,7 +131,7 @@ public class DungeonScreen(Game game) : GameScreen(game)
     {
         for (var i = 0; i < _mapCellHeights.Length; i++)
         {
-            var tileCenter = new Vector3(i % _mapWidth - _mapWidth / 2, 0, i / _mapHeight - _mapHeight / 2);
+            var tileCenter = new Vector3(i % MapWidth - MapWidth / 2, 0, i / MapHeight - MapHeight / 2);
             if (_mapCellHeights[i] == 0)
             {
                 var region = _textureAtlas.GetRegion(_mapCellTextures[i]);
@@ -175,32 +185,32 @@ public class DungeonScreen(Game game) : GameScreen(game)
         
         if (keyboardState.WasKeyPressed(Keys.A))
         {
-            _playerRotation -= MathF.PI / 2;
+            _commandBuffer = new RotateCommand(MathF.PI / 2);
         }
 
         if (keyboardState.WasKeyPressed(Keys.E))
         {
-            _playerRotation += MathF.PI / 2;
+            _commandBuffer = new RotateCommand(MathF.PI / 2);
         }
 
         if (keyboardState.WasKeyPressed(Keys.Z))
         {
-            UpdatePlayerPosition(new Point(0, -1));
+            _commandBuffer = new MoveCommand(new Point(0, -1));
         }
         
         if (keyboardState.WasKeyPressed(Keys.Q))
         {
-            UpdatePlayerPosition(new Point(-1, 0));
+            _commandBuffer = new MoveCommand(new Point(-1, 0));
         }
 
         if (keyboardState.WasKeyPressed(Keys.S))
         {
-            UpdatePlayerPosition(new Point(0, 1));
+            _commandBuffer = new MoveCommand(new Point(0, 1));
         }
 
         if (keyboardState.WasKeyPressed(Keys.D))
         {
-            UpdatePlayerPosition(new Point(1, 0));
+            _commandBuffer = new MoveCommand(new Point(1, 0));
         }
     }
 
@@ -217,7 +227,7 @@ public class DungeonScreen(Game game) : GameScreen(game)
         _effect.CurrentTechnique = _effect.Techniques["BasicEffect_Texture"];
         _effect.Texture = _textureAtlas.Texture;
 
-        _camera.Position = new Vector3(_playerGridPosition.X - _mapWidth / 2, 0f, _playerGridPosition.Y - _mapHeight / 2);
+        _camera.Position = new Vector3(_playerGridPosition.X - MapWidth / 2, 0f, _playerGridPosition.Y - MapHeight / 2);
         _camera.Rotation = _playerRotation;
         _effect.Projection = _camera.ProjectionMatrix;
         _effect.View = _camera.GetViewMatrix();
@@ -246,11 +256,26 @@ public class DungeonScreen(Game game) : GameScreen(game)
         }
     }
 
-    private void UpdatePlayerPosition(Point direction)
+    public void UpdatePlayerPosition(Point direction)
     {
-        _playerGridPosition += new Point(
+        _playerGridPosition = ComputeNextPosition(direction);
+    }
+
+    public Point ComputeNextPosition(Point direction)
+    {
+        return _playerGridPosition + new Point(
             direction.X * (int)MathF.Cos(_playerRotation) - direction.Y * (int)MathF.Sin(_playerRotation),
             direction.X * (int)MathF.Sin(_playerRotation) + direction.Y * (int)MathF.Cos(_playerRotation)
         );
+    }
+
+    public int GetMapCellHeight(Point nextPosition)
+    {
+        return _mapCellHeights[nextPosition.Y * MapWidth + nextPosition.X];
+    }
+
+    public void Rotate(float rotation)
+    {
+        _playerRotation += rotation;
     }
 }
