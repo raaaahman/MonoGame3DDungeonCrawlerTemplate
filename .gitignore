@@ -1,0 +1,9 @@
+# Editors
+
+.idea/*
+.vscode/*
+
+# Builds
+
+**/obj/*
+**/bin/*

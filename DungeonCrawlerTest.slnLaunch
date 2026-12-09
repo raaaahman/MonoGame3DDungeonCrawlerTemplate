@@ -1,0 +1,43 @@
+[
+  {
+    "Name": "DesktopGL",
+    "Projects": [
+      {
+        "Path": "Platforms\\DesktopGL\\DungeonCrawlerTest.DesktopGL.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "Content\\Content.csproj",
+        "Action": "None"
+      }
+    ]
+  }
+  ,
+  {
+    "Name": "DesktopVK",
+    "Projects": [
+      {
+        "Path": "Platforms\\DesktopVK\\DungeonCrawlerTest.DesktopVK.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "Content\\Content.csproj",
+        "Action": "None"
+      }
+    ]
+  }
+  ,
+  {
+    "Name": "WindowsDX12",
+    "Projects": [
+      {
+        "Path": "Platforms\\WindowsDX12\\DungeonCrawlerTest.WindowsDX12.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "Content\\Content.csproj",
+        "Action": "None"
+      }
+    ]
+  }
+]
