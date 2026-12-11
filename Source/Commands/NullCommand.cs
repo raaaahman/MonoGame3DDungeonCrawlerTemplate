@@ -3,7 +3,7 @@ using MonoGame.Extended.Screens;
 
 namespace DefaultNamespace;
 
-public class NullCommand<TReceiver>: ICommand<TReceiver> where TReceiver: GameScreen
+public class NullCommand<TReceiver>: ICommand<TReceiver> where TReceiver: Screen
 {
     public bool CanExecute(TReceiver receiver)
     {

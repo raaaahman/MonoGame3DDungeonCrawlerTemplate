@@ -1,20 +1,18 @@
-using Graphics;
+using System;
 using GameScreens;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using MonoGame.Extended.Graphics;
 using MonoGame.Extended.Input;
 using MonoGame.Extended.Screens;
-using Vector2 = Microsoft.Xna.Framework.Vector2;
+using MonoGame.Extended.ViewportAdapters;
 
 namespace DungeonCrawlerTest;
 
 public class Game1 : Game
 {
     private GraphicsDeviceManager _graphics;
-    private readonly ScreenManager _screenManager;
-    private DungeonScreen _dungeonScreen;
+    private ScreenManager _screenManager;
+    public ViewportAdapter ViewportAdapter { get; private set; }
 
     public Game1()
     {
@@ -22,7 +20,7 @@ public class Game1 : Game
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
         Window.AllowUserResizing = true;
-        
+
         _screenManager = new ScreenManager();
         Components.Add(_screenManager);
     }
@@ -30,9 +28,10 @@ public class Game1 : Game
     protected override void Initialize()
     {
         base.Initialize();
-
-        _dungeonScreen = new DungeonScreen(this);
-        _screenManager.ShowScreen(_dungeonScreen);
+    
+        ViewportAdapter = new BoxingViewportAdapter(Window, GraphicsDevice, 320, 200);
+        
+        _screenManager.ShowScreen(new DungeonScreen(this));
     }
 
     protected override void LoadContent()
@@ -50,6 +49,7 @@ public class Game1 : Game
 #endif
         
         KeyboardExtended.Update();
+        
         base.Update(gameTime);
     }
 

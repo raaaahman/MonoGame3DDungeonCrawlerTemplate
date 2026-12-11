@@ -1,18 +1,19 @@
 using System;
 using Commands;
+using Data;
 using DefaultNamespace;
+using DungeonCrawlerTest;
 using Graphics;
+using Logic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using MonoGame.Extended.Graphics;
 using MonoGame.Extended.Input;
-using MonoGame.Extended.Screens;
-using MonoGame.Extended.ViewportAdapters;
 
 namespace GameScreens;
 
-public class DungeonScreen(Game game) : GameScreen(game)
+public class DungeonScreen : Game1Screen
 {
     private FirstPersonFloorCamera _camera;
     private int[] _mapCellTextures;
@@ -26,6 +27,14 @@ public class DungeonScreen(Game game) : GameScreen(game)
     public Point PlayerGridPosition => _playerGridPosition;
     public int MapWidth { get; private set; }
     public int MapHeight { get; private set; }
+
+    private int _stepsSinceLastFight = 0;
+    private PlayersParty _party;
+
+    public DungeonScreen(Game1 game) : base(game)
+    {
+        DrawWhenInactive = true;
+    }
 
     public override void LoadContent()
     {
@@ -41,6 +50,27 @@ public class DungeonScreen(Game game) : GameScreen(game)
         CreateCamera();
         CreateEffect();
         _commandBuffer = new NullCommand<DungeonScreen>();
+
+        _party = new PlayersParty()
+        {
+            Characters =
+            [
+                new CombatActor(
+                    new CombatantData
+                    {
+                        Name = "Ser Gawyn",
+                        SpritePath = "Sprites/warrior_faceset",
+                        MaxHp = 30,
+                        Speed = 5,
+                        Strength = 7,
+                        Constitution = 8
+                    }
+                )
+                {
+                    IsParty = true
+                }
+            ]
+        };
     }
 
     public override void Update(GameTime gameTime)
@@ -63,7 +93,7 @@ public class DungeonScreen(Game game) : GameScreen(game)
 
     private void CreateCamera()
     {
-        _camera = new FirstPersonFloorCamera(new BoxingViewportAdapter(Game.Window, GraphicsDevice, 320, 200));
+        _camera = new FirstPersonFloorCamera(ViewportAdapter);
         _camera.Position = Vector3.Zero;
         _camera.LookAt(Vector3.Left);
     }
@@ -185,7 +215,7 @@ public class DungeonScreen(Game game) : GameScreen(game)
         
         if (keyboardState.WasKeyPressed(Keys.A))
         {
-            _commandBuffer = new RotateCommand(MathF.PI / 2);
+            _commandBuffer = new RotateCommand(-MathF.PI / 2);
         }
 
         if (keyboardState.WasKeyPressed(Keys.E))
@@ -259,6 +289,23 @@ public class DungeonScreen(Game game) : GameScreen(game)
     public void UpdatePlayerPosition(Point direction)
     {
         _playerGridPosition = ComputeNextPosition(direction);
+        _stepsSinceLastFight++;
+
+        if (_stepsSinceLastFight > 9)
+        {
+            _stepsSinceLastFight = 0;
+            ScreenManager.ShowScreen(new CombatScreen(Game, new EncounterData() { Enemies = [
+                new CombatantData
+                {
+                    Name = "Frog",
+                    SpritePath = "Sprites/Frog",
+                    MaxHp = 15,
+                    Speed = 4,
+                    Strength = 3,
+                    Constitution = 6,
+                }
+            ]}, _party));
+        }
     }
 
     public Point ComputeNextPosition(Point direction)
