@@ -2,6 +2,8 @@
 
 A basic 3D Dungeon Crawler template, made from [MonoGame's EmptyGame Template](https://github.com/MonoGame/MonoGame.EmptyGame.CSharp), for all supported desktop platforms, using the new MonoGame Content Builder.
 
+** /!\ This is a work in progress. Do not use for production! /!\ **
+
 Use [MonoGame Extended](https://www.monogameextended.net/) as a dependency.
 
 It contains a single `MonoGame.Extended.Screens.GameScreen`: `DungeonScreen` to display a 3D dungeon from hardcoded data and a `MonoGame.Extended.Camera`: `FirstPersonFloorCamera` that can rotate only around the `Microsoft.Xna.Framework.Vector3.Up` axis (0, 1, 0). 
